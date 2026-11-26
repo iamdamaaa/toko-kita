@@ -1,0 +1,54 @@
+
+@import 'tailwindcss';
+
+/* ========================================
+   RETRO COLOR SYSTEM
+======================================== */
+:root {
+  --bg-cream: #EFE8DD;
+  --text-charcoal: #303841;
+  --accent-orange: #FF5722;
+  --accent-teal: #76ABAE;
+
+  /* Retro Boost */
+  --accent-mustard: #E5A93B;
+  --accent-rust: #A63D2F;
+}
+
+/* ========================================
+   GLOBAL RESET & BASE STYLE
+======================================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-cream);
+  color: var(--text-charcoal);
+  font-family: system-ui, sans-serif;
+}
+
+/* ========================================
+   REACT ROOT
+======================================== */
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ========================================
+   GLOBAL ELEMENTS
+======================================== */
+button {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+}
