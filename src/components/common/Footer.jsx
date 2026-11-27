@@ -212,7 +212,7 @@ function Footer() {
 
           {/* Copyright */}
           <p className="text-xs sm:text-sm font-black tracking-wide px-3.5 py-1.5 bg-[#E5A93B] text-[#303841] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] text-center">
-            copyfirht hi.tech v1
+            Copyright HiTech v1
           </p>
         </div>
       </div>
