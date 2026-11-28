@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Hero from '../../components/user/umkmmarket/Hero.jsx';
 import ProductCard from '../../components/user/umkmmarket/ProductCard.jsx';
 import DetailCard from '../../components/user/umkmmarket/DetailCard.jsx';
+import LoginUmkmMarket from '@/components/user/umkmmarket/LoginUmkmMarket.jsx';
 
 const MOBILE_PAGE_SIZE = 4;
 const DESKTOP_PAGE_SIZE = 8;
@@ -28,30 +29,46 @@ function UmkmMarket() {
     return () => mediaQuery.removeEventListener('change', handleResize);
   }, []);
 
-  const fetchProducts = useCallback(async (signal) => {
-    try {
-      setIsLoading(true);
-      setError(null);
+const STORAGE_KEY = 'umkm_market_products';
 
-      const response = await fetch('https://fakestoreapi.com/products', { signal });
-      if (!response.ok) {
-        throw new Error(`Gagal memuat data produk (Status: ${response.status})`);
-      }
+const fetchProducts = useCallback(async (signal) => {
+  try {
+    setIsLoading(true);
+    setError(null);
 
-      const data = await response.json();
-      setProducts(Array.isArray(data) ? data : []);
-      setActiveIndex(0);
-      setCurrentPage(1);
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setError(err.message || 'Terjadi kesalahan saat mengambil data.');
-      }
-    } finally {
-      if (!signal?.aborted) {
+    const savedProducts = localStorage.getItem(STORAGE_KEY);
+    if (savedProducts) {
+      const parsed = JSON.parse(savedProducts);
+      if (Array.isArray(parsed)) {
+        setProducts(parsed);
+        setActiveIndex(0);
+        setCurrentPage(1);
         setIsLoading(false);
+        return;
       }
     }
-  }, []);
+
+    const response = await fetch('https://fakestoreapi.com/products', { signal });
+    if (!response.ok) {
+      throw new Error(`Gagal memuat data produk (Status: ${response.status})`);
+    }
+
+    const data = await response.json();
+    const validData = Array.isArray(data) ? data : [];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(validData));
+    setProducts(validData);
+    setActiveIndex(0);
+    setCurrentPage(1);
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      setError(err.message || 'Terjadi kesalahan saat mengambil data.');
+    }
+  } finally {
+    if (!signal?.aborted) {
+      setIsLoading(false);
+    }
+  }
+}, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -198,6 +215,8 @@ function UmkmMarket() {
         onClose={() => setSelectedProduct(null)}
         onBuy={handleAddToCart}
       />
+
+      <LoginUmkmMarket />
     </main>
   );
 }
