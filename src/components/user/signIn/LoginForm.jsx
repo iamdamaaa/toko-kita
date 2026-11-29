@@ -1,3 +1,4 @@
+import { NavLink } from "react-router";
 import { useState } from "react";
 
 const INITIAL_FORM_DATA = {
@@ -281,20 +282,25 @@ function LoginForm({ onRegisterClick }) {
             <span className="text-xs font-semibold sm:text-sm">
               Don&apos;t have an account yet?
             </span>
-            <button
-              type="button"
-              onClick={handleRegister}
-              style={{
-                backgroundColor: "var(--bg-cream)",
+            <NavLink
+              to="/register"
+              style={({ isActive }) => ({
+                backgroundColor: isActive ? "#E5A93B" : "var(--bg-cream)",
                 color: "var(--text-charcoal)",
                 borderColor: "var(--text-charcoal)",
-                boxShadow: "3px 3px 0px var(--text-charcoal)",
+                boxShadow: isActive ? "none" : "3px 3px 0px var(--text-charcoal)",
                 fontFamily: "var(--font-h)",
-              }}
-              className="w-full cursor-pointer border-2 px-4 py-2 text-xs font-extrabold tracking-wider uppercase transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#E5A93B] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:w-auto"
+              })}
+              className={({ isActive }) =>
+                `inline-block w-full cursor-pointer border-2 px-4 py-2 text-center text-xs font-extrabold tracking-wider uppercase transition-transform duration-150 sm:w-auto ${
+                  isActive
+                    ? "translate-x-0.5 translate-y-0.5 bg-[#E5A93B]"
+                    : "hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#E5A93B] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                }`
+              }
             >
               Register
-            </button>
+            </NavLink>
           </div>
 
           {submittedData && (

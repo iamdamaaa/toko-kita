@@ -195,12 +195,11 @@ function Navbar() {
             </button>
 
             {/* Sign In Button (Visible on Desktop) */}
-            <a
-              href="#signin"
-              className="hidden md:inline-block px-4 py-1.5 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
-            >
+            <Link 
+            to="/sign-in"
+            className="hidden md:inline-block px-4 py-1.5 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all">
               Sign In
-            </a>
+            </Link>
 
             {/* Tombol Hamburger (Visible ONLY on Mobile) */}
             <div className="md:hidden flex items-center">

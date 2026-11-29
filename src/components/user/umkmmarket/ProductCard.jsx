@@ -42,9 +42,15 @@ function ProductCard({ product, onBuy, onDetail }) {
         />
       </div>
 
-      {/* Konten: Title, Harga, Tombol Beli & Detail */}
+      {/* Konten: Kategori, Title, Harga, Tombol Beli & Detail */}
       <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-2">
+          {typeof product.category === 'string' && product.category.trim().length > 0 && (
+            <span className="inline-block px-2 py-0.5 text-[10px] font-black uppercase bg-[#76ABAE]/40 text-[#303841] border border-[#303841]">
+              {product.category.trim()}
+            </span>
+          )}
+
           <h2 className="text-xs sm:text-sm font-black leading-snug text-[#303841] line-clamp-2">
             {product.title.trim()}
           </h2>

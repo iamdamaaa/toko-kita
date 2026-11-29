@@ -5,7 +5,6 @@ import Home from "./pages/user/Home.jsx";
 import UmkmMarket from "./pages/user/UmkmMarket";
 import LoginUmkmMarket from "@/components/user/umkmmarket/LoginUmkmMarket.jsx";
 import NotFound from "./pages/user/NotFound";
-import LatihanForm from "./pages/user/LatihanForm";
 import SignIn from "./pages/user/SignIn";
 import Register from "./pages/user/Register";
 import Dasboard from "./pages/user/Dashborad";
@@ -19,7 +18,7 @@ import HumanResourceInformationSystem from "./pages/user/feature/HumanResourceIn
 import BusinessIntelligeceAI from "./pages/user/feature/BusinessIntelligenceAI";
 import CusomAndEnterpriseService from "./pages/user/feature/CustomAndService";
 
-// Komponen Penjaga (Guard): Wajib login sebelum masuk Dashboard
+// Komponen Penjaga (Guard): login sebelum masuk Dashboard
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
   if (!token) {
@@ -33,17 +32,21 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<UserLayout />}>
-          <Route path="/latihanform" element={<LatihanForm />} />
-          <Route path="/" element={<Home />} />
-          <Route path="/umkmMarket" element={<UmkmMarket />} />
+          <Route 
+          path="/" 
+          element={<Home />} 
+          />
 
-          {/* Halaman Login */}
+          <Route 
+          path="/umkmMarket" 
+          element={<UmkmMarket />} 
+          />
+
           <Route
             path="/umkm-market/login"
             element={<LoginUmkmMarket redirectTo="/dashboard" />}
           />
 
-          {/* Halaman Dashboard yang Dilindungi */}
           <Route
             path="/dashboard"
             element={
@@ -53,36 +56,54 @@ function App() {
             }
           />
 
-          {/* Rute Feature */}
           <Route
             path="/feature/marketing-acquisition-growth"
             element={<MarketingAcquisitionGrowth />}
           />
-          <Route path="/feature/sales-CRM" element={<SalesCRM />} />
+
+          <Route path="/feature/sales-CRM" 
+          element={<SalesCRM />} 
+          />
+          
           <Route
             path="/feature/operation-productivity"
             element={<OperationProductivity />}
           />
+
           <Route
             path="/feature/finance-accounting"
             element={<FinanceAccounting />}
           />
+
           <Route
             path="/feature/human-resource-information-system"
             element={<HumanResourceInformationSystem />}
           />
+
           <Route
             path="/feature/business-intelligence-ai"
             element={<BusinessIntelligeceAI />}
           />
+
           <Route
             path="/feature/custom-and-enterprise-service"
             element={<CusomAndEnterpriseService />}
           />
 
-          <Route path="/sign-in" element={<SignIn />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="*" element={<NotFound />} />
+          <Route 
+          path="/sign-in" 
+          element={<SignIn />} 
+          />
+
+          <Route 
+          path="/register" 
+          element={<Register />} 
+          />
+
+          <Route 
+          path="*" 
+          element={<NotFound />} 
+          />
         </Route>
       </Routes>
     </BrowserRouter>

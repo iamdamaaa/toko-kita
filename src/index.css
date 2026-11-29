@@ -1,9 +1,6 @@
-
 @import 'tailwindcss';
 
-/* ========================================
-   RETRO COLOR SYSTEM
-======================================== */
+/* RETRO COLOR SYSTEM */
 :root {
   --bg-cream: #EFE8DD;
   --text-charcoal: #303841;
@@ -19,9 +16,7 @@
   --font-body: 'Space Grotesk', sans-serif;
 }
 
-/* ========================================
-   GLOBAL RESET & BASE STYLE
-======================================== */
+/* GLOBAL RESET & BASE STYLE */
 * {
   box-sizing: border-box;
 }
@@ -38,17 +33,13 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-/* ========================================
-   REACT ROOT
-======================================== */
+/* REACT ROOT */
 #root {
   width: 100%;
   min-height: 100vh;
 }
 
-/* ========================================
-   GLOBAL ELEMENTS
-======================================== */
+/* GLOBAL ELEMENTS */
 button {
   font-family: inherit;
 }

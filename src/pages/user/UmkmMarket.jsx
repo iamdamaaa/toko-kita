@@ -6,9 +6,23 @@ import LoginUmkmMarket from '@/components/user/umkmmarket/LoginUmkmMarket.jsx';
 
 const MOBILE_PAGE_SIZE = 4;
 const DESKTOP_PAGE_SIZE = 8;
+const STORAGE_KEY = 'umkm_market_products';
+
+function normalizeCategory(category) {
+  return typeof category === 'string' ? category.trim().toLowerCase() : '';
+}
+
+function formatCategoryLabel(category) {
+  if (category === 'all') return 'All';
+  return category
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
 
 function UmkmMarket() {
   const [products, setProducts] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -29,46 +43,46 @@ function UmkmMarket() {
     return () => mediaQuery.removeEventListener('change', handleResize);
   }, []);
 
-const STORAGE_KEY = 'umkm_market_products';
+  const fetchProducts = useCallback(async (signal) => {
+    try {
+      setIsLoading(true);
+      setError(null);
 
-const fetchProducts = useCallback(async (signal) => {
-  try {
-    setIsLoading(true);
-    setError(null);
+      const savedProducts = localStorage.getItem(STORAGE_KEY);
+      if (savedProducts) {
+        const parsed = JSON.parse(savedProducts);
+        if (Array.isArray(parsed)) {
+          setProducts(parsed);
+          setSelectedCategory('all');
+          setActiveIndex(0);
+          setCurrentPage(1);
+          setIsLoading(false);
+          return;
+        }
+      }
 
-    const savedProducts = localStorage.getItem(STORAGE_KEY);
-    if (savedProducts) {
-      const parsed = JSON.parse(savedProducts);
-      if (Array.isArray(parsed)) {
-        setProducts(parsed);
-        setActiveIndex(0);
-        setCurrentPage(1);
+      const response = await fetch('https://fakestoreapi.com/products', { signal });
+      if (!response.ok) {
+        throw new Error(`Gagal memuat data produk (Status: ${response.status})`);
+      }
+
+      const data = await response.json();
+      const validData = Array.isArray(data) ? data : [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(validData));
+      setProducts(validData);
+      setSelectedCategory('all');
+      setActiveIndex(0);
+      setCurrentPage(1);
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setError(err.message || 'Terjadi kesalahan saat mengambil data.');
+      }
+    } finally {
+      if (!signal?.aborted) {
         setIsLoading(false);
-        return;
       }
     }
-
-    const response = await fetch('https://fakestoreapi.com/products', { signal });
-    if (!response.ok) {
-      throw new Error(`Gagal memuat data produk (Status: ${response.status})`);
-    }
-
-    const data = await response.json();
-    const validData = Array.isArray(data) ? data : [];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(validData));
-    setProducts(validData);
-    setActiveIndex(0);
-    setCurrentPage(1);
-  } catch (err) {
-    if (err.name !== 'AbortError') {
-      setError(err.message || 'Terjadi kesalahan saat mengambil data.');
-    }
-  } finally {
-    if (!signal?.aborted) {
-      setIsLoading(false);
-    }
-  }
-}, []);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -77,22 +91,46 @@ const fetchProducts = useCallback(async (signal) => {
     return () => controller.abort();
   }, [fetchProducts]);
 
+  // Daftar kategori unik dari data produk
+  const categories = useMemo(() => {
+    const unique = new Set();
+    products.forEach((item) => {
+      const cat = normalizeCategory(item?.category);
+      if (cat) unique.add(cat);
+    });
+    return ['all', ...Array.from(unique)];
+  }, [products]);
+
+  // Filter produk berdasarkan kategori terpilih
+  const filteredProducts = useMemo(() => {
+    if (selectedCategory === 'all') return products;
+    return products.filter(
+      (item) => normalizeCategory(item?.category) === selectedCategory
+    );
+  }, [products, selectedCategory]);
+
+  const handleSelectCategory = useCallback((category) => {
+    setSelectedCategory(category);
+    setCurrentPage(1);
+    setActiveIndex(0);
+  }, []);
+
   const handlePrev = useCallback(() => {
     setActiveIndex((prev) => {
-      if (!products.length) return 0;
-      return prev === 0 ? products.length - 1 : prev - 1;
+      if (!filteredProducts.length) return 0;
+      return prev === 0 ? filteredProducts.length - 1 : prev - 1;
     });
-  }, [products.length]);
+  }, [filteredProducts.length]);
 
   const handleNext = useCallback(() => {
     setActiveIndex((prev) => {
-      if (!products.length) return 0;
-      return prev === products.length - 1 ? 0 : prev + 1;
+      if (!filteredProducts.length) return 0;
+      return prev === filteredProducts.length - 1 ? 0 : prev + 1;
     });
-  }, [products.length]);
+  }, [filteredProducts.length]);
 
   const pageSize = isDesktop ? DESKTOP_PAGE_SIZE : MOBILE_PAGE_SIZE;
-  const totalPages = Math.max(1, Math.ceil(products.length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
 
   useEffect(() => {
     setCurrentPage((prev) => Math.min(prev, totalPages));
@@ -100,8 +138,8 @@ const fetchProducts = useCallback(async (signal) => {
 
   const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
-    return products.slice(start, start + pageSize);
-  }, [products, currentPage, pageSize]);
+    return filteredProducts.slice(start, start + pageSize);
+  }, [filteredProducts, currentPage, pageSize]);
 
   const handleAddToCart = useCallback((product) => {
     if (!product?.id) return;
@@ -125,10 +163,10 @@ const fetchProducts = useCallback(async (signal) => {
   return (
     <main className="min-h-screen bg-[#EFE8DD] text-[#303841] font-sans selection:bg-[#E5A93B] selection:text-[#303841] pb-16">
       <Hero
-        product={products[activeIndex]}
+        product={filteredProducts[activeIndex] ?? products[activeIndex]}
         currentIndex={activeIndex}
-        totalItems={products.length}
-        hasMultipleProducts={products.length > 1}
+        totalItems={filteredProducts.length}
+        hasMultipleProducts={filteredProducts.length > 1}
         isLoading={isLoading}
         error={error}
         onPrev={handlePrev}
@@ -137,12 +175,41 @@ const fetchProducts = useCallback(async (signal) => {
       />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div className="flex items-center justify-between border-b-2 border-[#303841] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#303841] pb-3">
           <h2 className="text-xl sm:text-2xl font-black">Daftar Produk</h2>
           <span className="text-xs font-black px-2.5 py-1 bg-[#76ABAE] border-2 border-[#303841] shadow-[2px_2px_0px_#303841]">
-            Max {pageSize} / Hal
+            {filteredProducts.length} Item · Max {pageSize} / Hal
           </span>
         </div>
+
+        {/* Tombol Filter Kategori */}
+        {!isLoading && !error && categories.length > 1 && (
+          <div
+            role="group"
+            aria-label="Filter kategori produk"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {categories.map((category) => {
+              const isActive = selectedCategory === category;
+
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => handleSelectCategory(category)}
+                  aria-pressed={isActive}
+                  className={`px-3 py-1.5 text-xs sm:text-sm font-black border-2 border-[#303841] transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#FF5722] text-[#EFE8DD] shadow-none translate-x-[1px] translate-y-[1px]'
+                      : 'bg-[#EFE8DD] text-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#E5A93B] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none'
+                  }`}
+                >
+                  {formatCategoryLabel(category)}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {!isLoading && !error && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">

@@ -1,4 +1,4 @@
-import HeroBusinessIntelligeceAI from "@/components/user/feature/businessIntelligenceAI.jsx/HeroBusinessIntelligenceAI";
+import HeroBusinessIntelligeceAI from "@/components/user/feature/businessIntelligenceAI/HeroBusinessIntelligenceAI";
 
 function BusinessIntelligeceAI() {
     return(
