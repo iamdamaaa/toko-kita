@@ -19,6 +19,8 @@ const INITIAL_FORM_DATA = {
   password: "",
 };
 
+const ADMIN_USERNAMES = ["johnd"];
+
 function LoginUmkmMarket({ redirectTo = "/dashboard" }) {
   const navigate = useNavigate();
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
@@ -90,11 +92,14 @@ function LoginUmkmMarket({ redirectTo = "/dashboard" }) {
       }
 
       const data = await response.json();
+      const normalizedUsername = credentials.username.toLowerCase();
+      const userRole = ADMIN_USERNAMES.includes(normalizedUsername) ? "admin" : "user";
       console.log("Login berhasil:", data);
 
       // Simpan token & info user ke localStorage
       localStorage.setItem("token", data.token);
       localStorage.setItem("username", credentials.username);
+      localStorage.setItem("role", userRole); 
 
       // Direct pindah halaman (replace: true agar tombol Back tidak kembali ke login)
       navigate(redirectTo, { replace: true });

@@ -1,5 +1,5 @@
 import "./App.css";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router";
 import UserLayout from "./layout/UserLayout.jsx";
 import Home from "./pages/user/Home.jsx";
 import UmkmMarket from "./pages/user/UmkmMarket";
@@ -7,7 +7,7 @@ import LoginUmkmMarket from "@/components/user/umkmmarket/LoginUmkmMarket.jsx";
 import NotFound from "./pages/user/NotFound";
 import SignIn from "./pages/user/SignIn";
 import Register from "./pages/user/Register";
-import Dasboard from "./pages/user/Dashborad";
+import Dashboard from "./pages/user/Dashborad";
 
 // isi Feature
 import MarketingAcquisitionGrowth from "./pages/user/feature/MarketingAcquisitionGrowth";
@@ -21,8 +21,10 @@ import CusomAndEnterpriseService from "./pages/user/feature/CustomAndService";
 // Komponen Penjaga (Guard): login sebelum masuk Dashboard
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
+  const username = localStorage.getItem("username");
+  const location = useLocation();
   if (!token) {
-    return <Navigate to="/umkm-market/login" replace />;
+    return <Navigate to="/umkm-market/login" replace />
   }
   return children;
 }
@@ -51,7 +53,7 @@ function App() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <Dasboard />
+                <Dashboard />
               </ProtectedRoute>
             }
           />
