@@ -1,15 +1,38 @@
-import React from 'react';
+import React, { useState, useEffect} from 'react';
+import DefaultImage from "../../../assets/DefaultImage.svg"
 
 const MAX_DETAIL_TITLE_LENGTH = 150;
 const MAX_DETAIL_DESC_LENGTH = 1000;
 const MAX_ALLOWED_PRICE = 500;
+
+function isSafeImageSrc(value) {
+  if(typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+
+  if (
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('./') ||
+    trimmed.startsWith('../') ||
+    trimmed.startsWith('data:image/')
+  ) {
+    return !trimmed.startsWith('data:image/svg+xml') || trimmed.startsWith('data:image/svg+xml;utf8,')
+  } 
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 function sanitizeDetailProduct(product) {
   if (!product || typeof product !== 'object') return null;
 
   const rawTitle = typeof product.title === 'string' ? product.title.trim() : '';
   const numericPrice = Number(product.price);
-  const rawImage = typeof product.image === 'string' ? product.image.trim() : '';
+  const candidateImage = typeof product.image === "string" ? product.image.trim() : '';
+  const image = isSafeImageSrc(candidateImage) ? candidateImage : DefaultImage;
 
   if (
     !rawTitle ||
@@ -17,7 +40,7 @@ function sanitizeDetailProduct(product) {
     !Number.isFinite(numericPrice) ||
     numericPrice <= 0 ||
     numericPrice > MAX_ALLOWED_PRICE ||
-    !rawImage
+    !image
   ) {
     return null;
   }
@@ -48,7 +71,7 @@ function sanitizeDetailProduct(product) {
     price: numericPrice.toFixed(2),
     description: rawDesc,
     category,
-    image: rawImage,
+    image,
     rate,
     count,
     original: product,
@@ -57,6 +80,12 @@ function sanitizeDetailProduct(product) {
 
 function DetailCard({ product, onClose, onBuy }) {
   const detail = sanitizeDetailProduct(product);
+  const [imgSrc, setImgSrc] = useState(detail?.image || DefaultImage);
+
+  useEffect (() => {
+    setImgSrc(detail?.image || DefaultImage);
+  }, [detail?.image]);
+
   if (!detail) return null;
 
   return (
@@ -92,9 +121,14 @@ function DetailCard({ product, onClose, onBuy }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           <div className="h-56 sm:h-72 w-full bg-white border-2 border-[#303841] shadow-[4px_4px_0px_#303841] p-5 flex items-center justify-center">
             <img
-              src={detail.image}
+              src={imgSrc}
               alt={detail.title}
-              className="max-h-full max-w-full object-contain block"
+              onError={() => {
+                if (imgSrc !== DefaultImage) {
+                  setImgSrc(DefaultImage);
+                }
+              }}
+              className="w-full h-full object-cover block"
             />
           </div>
 

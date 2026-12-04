@@ -1,4 +1,5 @@
 import React from 'react';
+import DefaultImagge from "../../../assets/DefaultImage.svg"
 
 const MAX_CARD_TITLE_LENGTH = 85;
 const MAX_ALLOWED_PRICE = 500;
